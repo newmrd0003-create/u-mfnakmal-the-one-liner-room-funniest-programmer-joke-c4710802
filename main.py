@@ -24,6 +24,12 @@ def main() -> None:
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
+    # Round-trip: the bytes on disk must be exactly the gated line, so a
+    # stray newline or encoding slip can never reach the sealed scorer.
+    with open(path, "rb") as f:
+        on_disk = f.read().decode("utf-8")
+    assert on_disk == text, "entry.txt on disk differs from gated line"
+    assert 1 <= len(on_disk) <= 140
     print(f"wrote {len(text)} chars to {path}")
 
 
